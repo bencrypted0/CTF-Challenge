@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-void: #010409;
+  --bg-panel: #0a0f1e;
+  --bg-card: #0d1530;
+  --border-glow: #1a3a6e;
+  --accent-blue: #00aaff;
+  --accent-cyan: #00e5ff;
+  --accent-green: #00ff88;
+  --accent-red: #ff3355;
+  --accent-gold: #ffd700;
+  --text-primary: #e8f4ff;
+  --text-secondary: #6b8caa;
+  --text-dim: #2a4060;
+  --scanline: rgba(0,170,255,0.03);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* CRT glow */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60vh;
+  background: radial-gradient(ellipse at 50% 0%, #001840 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Panel/Card base style */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: 4px;
+  box-shadow: inset 0 0 20px rgba(0,170,255,0.08);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.panel:hover {
+  border-color: var(--accent-blue);
+  box-shadow: inset 0 0 30px rgba(0,170,255,0.15), 0 0 15px rgba(0,170,255,0.1);
+}
+
+/* Buttons */
+.btn-primary {
+  background: transparent;
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.9rem;
+}
+
+.btn-primary:hover {
+  background: rgba(0,170,255,0.15);
+  text-shadow: 0 0 10px rgba(0,170,255,0.5);
+  box-shadow: 0 0 15px rgba(0,170,255,0.2);
+}
+
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.9rem;
+}
+
+.btn-danger:hover {
+  background: rgba(255,51,85,0.15);
+  text-shadow: 0 0 10px rgba(255,51,85,0.5);
+  box-shadow: 0 0 15px rgba(255,51,85,0.2);
+}
+
+/* Form inputs */
+.input-field {
+  background: var(--bg-void);
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-field:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0,229,255,0.15);
+}
+
+.input-field::placeholder {
+  color: var(--text-dim);
+}
+
+/* Flag input special */
+.flag-input {
+  font-size: 1.1rem;
+  caret-color: var(--accent-cyan);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-glow);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-blue);
+}
+
+/* Glow text utilities */
+.glow-green {
+  text-shadow: 0 0 10px rgba(0,255,136,0.5), 0 0 20px rgba(0,255,136,0.3);
+}
+.glow-blue {
+  text-shadow: 0 0 10px rgba(0,170,255,0.5), 0 0 20px rgba(0,170,255,0.3);
+}
+.glow-cyan {
+  text-shadow: 0 0 10px rgba(0,229,255,0.5), 0 0 20px rgba(0,229,255,0.3);
+}
+.glow-gold {
+  text-shadow: 0 0 10px rgba(255,215,0,0.5), 0 0 20px rgba(255,215,0,0.3);
+}
+
+/* Grand flag row */
+.grand-flag-row {
+  border-left: 4px solid var(--accent-gold) !important;
+}
+
+/* LIVE indicator */
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 2s infinite;
+}
+
+.reconnecting-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Board flash animation */
+@keyframes boardFlash {
+  0%, 100% { border-color: var(--border-glow); }
+  50% { border-color: var(--accent-blue); box-shadow: 0 0 30px rgba(0,170,255,0.3); }
+}
+
+@keyframes goldFlash {
+  0%, 100% { border-color: var(--border-glow); }
+  50% { border-color: var(--accent-gold); box-shadow: 0 0 40px rgba(255,215,0,0.3); }
+}
+
+.board-flash {
+  animation: boardFlash 0.4s ease-in-out;
+}
+
+.gold-flash {
+  animation: goldFlash 0.6s ease-in-out 3;
+}

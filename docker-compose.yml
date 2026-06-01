@@ -1,0 +1,75 @@
+version: "3.9"
+
+networks:
+  ctf_portal_network:
+    driver: bridge
+    name: ctf_portal_network
+    # This is intentionally isolated from any ctf_challenge_network
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: ctf_mongo
+    restart: unless-stopped
+    networks:
+      - ctf_portal_network
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: ctf_portal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ctf_backend
+    restart: unless-stopped
+    networks:
+      - ctf_portal_network
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    # NOT exposed to host directly — frontend proxies to it OR
+    # expose only if needed for direct API access during dev
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ctf_frontend
+    restart: unless-stopped
+    networks:
+      - ctf_portal_network
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  resetter:
+    build:
+      context: ./resetter
+      dockerfile: Dockerfile
+    container_name: ctf_resetter
+    restart: unless-stopped
+    networks:
+      - ctf_portal_network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - RESET_INTERVAL_HOURS=${RESET_INTERVAL_HOURS:-4}
+      - CHALLENGE_IMAGE=${CHALLENGE_IMAGE:-ctf_challenge}
+      - CHALLENGE_NAME=${CHALLENGE_NAME:-ctf_challenge}
+      - CHALLENGE_PORT=${CHALLENGE_PORT:-8080}
+      - CHALLENGE_NETWORK=${CHALLENGE_NETWORK:-ctf_challenge_network}
+      - BACKEND_URL=http://backend:8000
+      - INTERNAL_SECRET=${INTERNAL_SECRET:-change_this_secret}
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
